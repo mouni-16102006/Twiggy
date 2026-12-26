@@ -14,7 +14,9 @@ export const config = {
   port: Number(process.env.PORT || 3000),
   nodeEnv: process.env.NODE_ENV || "development",
   jwtSecret: process.env.JWT_SECRET || "twiggy-dev-secret-change-in-production-32chars",
-  dbPath: path.resolve(process.env.DB_PATH || "./data/twiggy.db"),
+  dbPath: path.resolve(
+    process.env.DB_PATH || (process.env.VERCEL ? "/tmp/twiggy.db" : "./data/twiggy.db")
+  ),
   datasetDir: path.resolve(process.env.DATASET_DIR || "./data/twiggy_genie_v1"),
   orderSimIntervalMs: Number(process.env.ORDER_SIM_INTERVAL_MS || 15000),
   confirmationTtlMs: Number(process.env.CONFIRMATION_TTL_MS || 5 * 60 * 1000),

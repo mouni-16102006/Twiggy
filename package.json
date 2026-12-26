@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Twiggy Commerce API, Remote MCP Server (Streamable HTTP), and Genie Web Agent",
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "tsx watch server/index.ts",
     "dev:client": "vite",
