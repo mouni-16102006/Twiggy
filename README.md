@@ -1,0 +1,179 @@
+<div align="center">
+
+<img src="assets/banner.svg" alt="Twiggy Genie — AI-powered food ordering" width="100%"/>
+
+<br/>
+
+<img src="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=20&pause=1200&color=F07836&center=true&vCenter=true&width=700&lines=Discover.+Personalize.+Order.+Enjoy.;Your+cravings%2C+understood+by+AI.;A+smarter+way+to+order+food." alt="Twiggy Genie animated tagline"/>
+
+**A conversational food-ordering experience powered by AI, structured tools, and personalized food preferences.**
+
+<br/>
+
+<img src="https://img.shields.io/badge/AI%20Powered-F07836?style=for-the-badge" alt="AI Powered"/>
+<img src="https://img.shields.io/badge/MCP-Integrated-8B5CF6?style=for-the-badge" alt="MCP Integrated"/>
+<img src="https://img.shields.io/badge/React-TypeScript-3178C6?style=for-the-badge&logo=react" alt="React and TypeScript"/>
+
+</div>
+
+---
+
+## 🍽️ Meet Twiggy Genie
+
+Twiggy Genie is an AI-assisted food-ordering application that lets users describe what they want in natural language. The experience brings restaurant discovery, menu exploration, cart actions, order confirmation, and order tracking into a conversational interface.
+
+> **Tell Genie what you're craving. Let the assistant help you find it.**
+
+## ✨ Highlights
+
+- **Conversational food discovery** — search for dishes and restaurants using natural-language requests.
+- **Restaurant and menu exploration** — browse the restaurant and dish catalogue.
+- **Dietary preferences** — apply supported food preferences and restrictions.
+- **Cart and checkout workflow** — review items and confirm an order before placement.
+- **Order tracking** — follow the order through its supported lifecycle.
+- **Voice input** — use browser speech input where supported.
+- **MCP integration** — expose structured application actions to the AI agent.
+- **Validation and guardrails** — validate order actions and configured constraints.
+
+## 🛵 Order journey
+
+<div align="center">
+<img src="assets/order-flow.svg" alt="Order journey: Placed, Accepted, Preparing, Out for delivery, Delivered" width="100%"/>
+</div>
+
+## 🧠 How it works
+
+1. The user describes a food request in the web application.
+2. The AI layer interprets the request and selects an appropriate structured tool.
+3. The MCP server communicates with the commerce API.
+4. The API validates the request and reads or updates application data.
+5. The result is returned to the assistant and shown in the interface.
+6. Order placement follows the application's confirmation flow.
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart TD
+    U["User"] --> UI["Twiggy Genie Web App"]
+    UI --> AI["Conversational AI Layer"]
+    AI --> MCP["MCP Server"]
+    MCP --> API["Commerce API"]
+    API --> DB[("Application Database")]
+    API --> CAT["Restaurant & Menu Catalogue"]
+    API --> CART["Cart & Orders"]
+    CART --> TRACK["Order Status"]
+    TRACK --> UI
+```
+
+## 🧰 Technology
+
+| Area | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Vite |
+| Styling | Tailwind CSS |
+| Backend | Node.js, Express |
+| Data | SQLite |
+| AI integration | Model Context Protocol (MCP) |
+| Validation | Zod |
+| Communication | REST, Streamable HTTP, Server-Sent Events |
+| Voice | Web Speech API |
+
+## 🚀 Run locally
+
+### Prerequisites
+
+- Node.js and npm
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/mouni-16102006/Twiggy.git
+cd Twiggy
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure environment
+
+Copy the example environment file:
+
+**Windows PowerShell**
+```powershell
+Copy-Item .env.example .env
+```
+
+**macOS / Linux**
+```bash
+cp .env.example .env
+```
+
+Set optional provider credentials only if required by your chosen AI configuration. Check `.env.example` for the exact variable names.
+
+### 4. Seed and run
+
+```bash
+npm run seed
+npm run build
+npm start
+```
+
+Open the local URL printed by the application. If the project uses the default configuration, this may be `http://localhost:3000`.
+
+### Development
+
+Use the scripts defined in `package.json`. For example:
+
+```bash
+npm run dev
+```
+
+## 🧪 Tests
+
+Run the scripts available in the repository:
+
+```bash
+npm test
+npm run eval
+```
+
+Refer to the project's evaluation output for the latest measured results. Avoid treating historical results as a guarantee of future performance.
+
+## 🔐 Responsible ordering
+
+Twiggy's ordering workflow is designed around validation and explicit confirmation. Dietary and allergen handling depends on the data supplied by the menu and the application's configured rules. Users should always verify important dietary information with the restaurant.
+
+## 📁 Repository layout
+
+```text
+Twiggy/
+├── client/       # Web application
+├── server/       # API and MCP server
+├── data/         # Seed data
+├── evals/        # Evaluation suite
+├── assets/       # README illustrations
+├── README.md
+└── package.json
+```
+
+## 👩‍💻 Author
+
+<div align="center">
+
+**Mounisha P**
+
+AI & Data Science Engineering Student · AI Developer · Full-Stack Enthusiast
+
+<a href="https://github.com/mouni-16102006">
+<img src="https://img.shields.io/badge/GitHub-mouni--16102006-181717?style=for-the-badge&logo=github" alt="GitHub profile"/>
+</a>
+
+<br/><br/>
+
+*Built with curiosity, code, and a love for making everyday experiences smarter.*
+
+</div>
