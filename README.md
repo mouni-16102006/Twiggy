@@ -1,4 +1,10 @@
+<div align="center">
 
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:FF6B35,50:FF9F43,100:FFD166&height=220&section=header&text=TWIGGY%20GENIE&fontSize=65&fontColor=ffffff&animation=fadeIn" width="100%" />
+
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=21&pause=1000&color=FF7B36&center=true&vCenter=true&width=700&lines=Discover.+Personalize.+Order.+Enjoy.;Smart+Food+Ordering+Powered+by+AI;Your+Cravings+Understood+by+Genie" />
+
+</div>
 
 \<div align="center">
 
