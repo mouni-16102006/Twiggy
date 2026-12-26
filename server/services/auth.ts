@@ -9,7 +9,20 @@ function base64url(input: string | Buffer): string {
   return Buffer.from(input).toString("base64url");
 }
 
-function signToken(payload: { sub: string; email: string; is_eval?: boolean }): string {
+interface TokenProfileClaim {
+  name: string;
+  phone: string;
+  diet: Diet;
+  allergens: string[];
+  city: string;
+  address: string;
+  lat: number;
+  lng: number;
+  budget: number;
+  is_eval?: boolean;
+}
+
+function signToken(payload: { sub: string; email: string; is_eval?: boolean; profile?: TokenProfileClaim }): string {
   const header = base64url(JSON.stringify({ alg: "HS256", typ: "JWT" }));
   const now = Math.floor(Date.now() / 1000);
   const body = base64url(
@@ -24,7 +37,7 @@ function signToken(payload: { sub: string; email: string; is_eval?: boolean }): 
   return `${data}.${sig}`;
 }
 
-export function verifyToken(token: string): { sub: string; email: string } | null {
+export function verifyToken(token: string): { sub: string; email: string; profile?: TokenProfileClaim } | null {
   try {
     const parts = token.split(".");
     if (parts.length !== 3) return null;
@@ -40,11 +53,12 @@ export function verifyToken(token: string): { sub: string; email: string } | nul
       sub: string;
       email: string;
       exp: number;
+      profile?: TokenProfileClaim;
     };
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) {
       return null;
     }
-    return { sub: payload.sub, email: payload.email };
+    return { sub: payload.sub, email: payload.email, profile: payload.profile };
   } catch {
     return null;
   }
@@ -103,8 +117,48 @@ export function authenticateBearer(authHeader: string | undefined): PublicUser |
   if (!match) return null;
   const verified = verifyToken(match[1].trim());
   if (!verified) return null;
-  const user = getUserById(verified.sub);
+  let user = getUserById(verified.sub);
+  // On serverless hosts (e.g. Vercel /tmp), hydrate verified signed-JWT user if DB cold-started
+  if (!user && verified.profile) {
+    const p = verified.profile;
+    const db = getDb();
+    db.prepare(`
+      INSERT OR IGNORE INTO users (id, email, name, phone, password_hash, diet, allergens, city, address, lat, lng, budget, is_eval, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      verified.sub,
+      verified.email,
+      p.name,
+      p.phone || "",
+      hashPassword(crypto.randomBytes(12).toString("hex")),
+      p.diet,
+      JSON.stringify(p.allergens || []),
+      p.city,
+      p.address,
+      p.lat,
+      p.lng,
+      p.budget,
+      p.is_eval ? 1 : 0,
+      new Date().toISOString()
+    );
+    user = getUserById(verified.sub);
+  }
   return user ? toPublicUser(user) : null;
+}
+
+function toProfileClaim(user: UserRecord): TokenProfileClaim {
+  return {
+    name: user.name,
+    phone: user.phone,
+    diet: user.diet,
+    allergens: user.allergens,
+    city: user.city,
+    address: user.address,
+    lat: user.lat,
+    lng: user.lng,
+    budget: user.budget,
+    is_eval: user.is_eval,
+  };
 }
 
 export function signupUser(input: {
@@ -154,7 +208,7 @@ export function signupUser(input: {
   );
 
   const user = getUserById(id)!;
-  const token = signToken({ sub: user.id, email: user.email });
+  const token = signToken({ sub: user.id, email: user.email, profile: toProfileClaim(user) });
   return { user: toPublicUser(user), token };
 }
 
@@ -163,7 +217,7 @@ export function loginUser(email: string, password: string): { user: PublicUser; 
   if (!user || !verifyPassword(password, user.password_hash)) {
     throw new GuardrailError("INVALID_CREDENTIALS", "Invalid email or password.", 401);
   }
-  const token = signToken({ sub: user.id, email: user.email });
+  const token = signToken({ sub: user.id, email: user.email, profile: toProfileClaim(user) });
   return { user: toPublicUser(user), token };
 }
 
@@ -209,7 +263,7 @@ export function createEvalUser(input: {
   );
 
   const user = getUserById(id)!;
-  const token = signToken({ sub: user.id, email: user.email, is_eval: true });
+  const token = signToken({ sub: user.id, email: user.email, is_eval: true, profile: toProfileClaim(user) });
   return { user: toPublicUser(user), token };
 }
 
