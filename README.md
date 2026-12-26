@@ -1,8 +1,4 @@
-<div align="center">
 
-<img src="assets/banner.svg" alt="Twiggy Genie — AI-powered food ordering" width="100%"/>
-
-<br/>
 
 <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=20&pause=1200&color=F07836&center=true&vCenter=true&width=700&lines=Discover.+Personalize.+Order.+Enjoy.;Your+cravings%2C+understood+by+AI.;A+smarter+way+to+order+food." alt="Twiggy Genie animated tagline"/>
 
