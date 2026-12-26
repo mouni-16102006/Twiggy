@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="390" viewBox="0 0 1200 390" role="img" aria-labelledby="title desc">
+<title id="title">Twiggy Genie — AI food ordering</title>
+<desc id="desc">Warm premium food-tech banner with a plate of Indian food, subtle decorative shapes and Twiggy Genie branding.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17120f"/><stop offset=".58" stop-color="#302018"/><stop offset="1" stop-color="#6e321b"/></linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb45b"/><stop offset="1" stop-color="#f05b2b"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#ff9b43" stop-opacity=".34"/><stop offset="1" stop-color="#ff9b43" stop-opacity="0"/></radialGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<rect width="1200" height="390" rx="28" fill="url(#bg)"/>
+<circle cx="1000" cy="180" r="250" fill="url(#glow)"/>
+<circle cx="1015" cy="202" r="132" fill="#100d0b" opacity=".42" filter="url(#shadow)"/>
+<g transform="translate(1000 194)">
+  <circle r="128" fill="#f5eee4"/>
+  <circle r="112" fill="#fffaf2"/>
+  <circle r="92" fill="#e8d9c4"/>
+  <path d="M-63 -12c15-43 67-55 95-25 25 26 14 70-17 87-39 22-91-15-78-62z" fill="#d85d2c"/>
+  <path d="M-44 -28c18-20 50-21 66-3 12 13 7 36-8 47-24 17-65-10-58-44z" fill="#f5a33b"/>
+  <g fill="#4d8a43"><ellipse cx="-55" cy="49" rx="18" ry="9" transform="rotate(-25 -55 49)"/><ellipse cx="48" cy="-51" rx="20" ry="8" transform="rotate(28 48 -51)"/><ellipse cx="63" cy="34" rx="17" ry="8" transform="rotate(-35 63 34)"/></g>
+  <g fill="#f6d47a"><circle cx="-15" cy="-62" r="5"/><circle cx="22" cy="62" r="5"/><circle cx="73" cy="-7" r="4"/><circle cx="-75" cy="7" r="4"/></g>
+  <path d="M-82 -80c-10-13-6-29 7-34 13-5 24 4 22 17-2 12-16 22-29 17z" fill="#f4d8a2"/>
+</g>
+<g font-family="Inter,Segoe UI,Arial,sans-serif" fill="#fff8ef">
+  <text x="78" y="115" font-size="22" font-weight="700" letter-spacing="5" fill="#ffb45b">AI-POWERED FOOD ORDERING</text>
+  <text x="74" y="194" font-size="66" font-weight="800" letter-spacing="-2">TWIGGY GENIE</text>
+  <text x="80" y="240" font-size="23" fill="#ead8c9">Your cravings, understood.</text>
+  <text x="80" y="291" font-size="17" fill="#d7bca8">Discover  •  Personalize  •  Order  •  Enjoy</text>
+</g>
+<path d="M80 318h420" stroke="url(#accent)" stroke-width="5" stroke-linecap="round"/>
+<g fill="#ffb45b"><circle cx="520" cy="318" r="5"/><circle cx="540" cy="318" r="3"/></g>
+</svg>
