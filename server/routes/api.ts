@@ -80,8 +80,8 @@ export function createApiRouter(): express.Router {
         name: z.string().optional(),
       });
       const parsed = schema.parse(req.body || {});
-      const { user, token } = createEvalUser(parsed);
-      res.status(201).json({ token, user });
+      const { token } = createEvalUser(parsed);
+      res.status(201).json({ token });
     } catch (err) {
       sendError(res, err);
     }

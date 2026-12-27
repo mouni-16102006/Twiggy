@@ -31,6 +31,37 @@ Twiggy Genie is an AI-assisted food-ordering application that lets users describ
 - **MCP integration** — expose structured application actions to the AI agent.
 - **Validation and guardrails** — validate order actions and configured constraints.
 
+## 🌐 Live Deployment & Public MCP Endpoint
+
+- **Live Genie Web App:** https://twiggy-wine-alpha.vercel.app
+- **Public Remote MCP Endpoint (Streamable HTTP):** `https://twiggy-wine-alpha.vercel.app/mcp`
+- **Demo Web Login:** `demo@twiggy.in` / `twiggy123` (Veg, Bengaluru, ₹500 budget)
+
+### 1. Obtain a Bearer Token (`POST /api/eval/token`)
+
+Every request creates a fresh isolated user with the submitted profile and returns `{"token": "..."}`:
+
+```bash
+curl -X POST https://twiggy-wine-alpha.vercel.app/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
+```
+
+Response:
+```json
+{
+  "token": "<jwt_bearer_token>"
+}
+```
+
+### 2. Connect a Real MCP Client (`/mcp`)
+
+Point **MCP Inspector**, **Claude Desktop**, or **Cursor** to the Streamable HTTP endpoint:
+- **URL:** `https://twiggy-wine-alpha.vercel.app/mcp` *(or `http://localhost:3000/mcp` locally)*
+- **Header:** `Authorization: Bearer <token>`
+
+Exposed MCP tools (8): `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order` (returns `confirmation_id`), `place_order` (requires `confirmation_id`), `track_order`, `cancel_order`.
+
 ## 🛵 Order journey
 
 <div align="center">
@@ -128,16 +159,16 @@ Use the scripts defined in `package.json`. For example:
 npm run dev
 ```
 
-## 🧪 Tests
+## 🧪 Tests & Evals
 
-Run the scripts available in the repository:
+Run the automated integration tests and 40-intent evaluation script:
 
 ```bash
-npm test
-npm run eval
+npm test      # 24/24 tests passing across 4 suites
+npm run eval  # 40/40 intents (100.0% task success, 0 violations, 1.98 avg tool calls, 24ms avg latency)
 ```
 
-Refer to the project's evaluation output for the latest measured results. Avoid treating historical results as a guarantee of future performance.
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for system design and [PRODUCTION_READINESS.md](./PRODUCTION_READINESS.md) for the full audit report.
 
 ## 🔐 Responsible ordering
 

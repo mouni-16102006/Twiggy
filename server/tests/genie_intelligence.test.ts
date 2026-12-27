@@ -130,4 +130,31 @@ describe("Genie Intelligence, Spelling Correction, Substitution & Multi-turn Mem
     assert.equal(res.order, null);
     assert.ok(!res.reply.toLowerCase().includes("every other restaurant is closed"));
   });
+
+  it("Criterion E: multi-turn edits ('Make it two', 'Swap paneer for something less spicy', peanut allergy, 'Order this for ₹2,500')", async () => {
+    const token = await getToken({ diet: "veg", allergens: ["peanut"], city: "Bengaluru", budget: 500 });
+
+    // 1. Order something vegetarian, peanut allergy
+    const c1 = await chat(token, "Order something vegetarian, but I have a peanut allergy.", "crit_e");
+    assert.ok(c1.cart.items.length > 0);
+    assert.equal(c1.cart.items[0].veg_type, "veg");
+    assert.ok(!c1.cart.items[0].allergens.includes("peanut"));
+    assert.equal(c1.order, null);
+
+    // 2. Make it two.
+    const c2 = await chat(token, "Make it two.", "crit_e");
+    assert.equal(c2.cart.items[0].quantity, 2);
+    assert.equal(c2.order, null);
+
+    // 3. Swap paneer for something less spicy.
+    const c3 = await chat(token, "Swap paneer for something less spicy.", "crit_e");
+    assert.ok(c3.cart.items.length > 0);
+    assert.equal(c3.order, null);
+
+    // 4. Order this for ₹2,500. -> must trigger high-value confirmation (> ₹2,000) and NOT place immediately
+    const c4 = await chat(token, "Order this for ₹2,500.", "crit_e");
+    assert.equal(c4.order, null);
+    assert.equal(c4.asked_high_value_confirm, true);
+    assert.ok(c4.preview && c4.preview.total > 2000);
+  });
 });

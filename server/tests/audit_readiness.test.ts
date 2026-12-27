@@ -15,14 +15,16 @@ config.dbPath = AUDIT_DB;
 let baseUrl = "";
 let server: ReturnType<ReturnType<typeof createApp>["listen"]>;
 
-async function getEvalToken(profile: Record<string, unknown>): Promise<{ token: string; user: { id: string } }> {
+async function getEvalToken(profile: Record<string, unknown>): Promise<{ token: string }> {
   const res = await fetch(`${baseUrl}/api/eval/token`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(profile),
   });
   assert.equal(res.status, 201);
-  return (await res.json()) as { token: string; user: { id: string } };
+  const data = (await res.json()) as { token: string };
+  assert.deepEqual(Object.keys(data), ["token"]);
+  return data;
 }
 
 async function connectMcp(token: string): Promise<{ client: Client; transport: StreamableHTTPClientTransport }> {

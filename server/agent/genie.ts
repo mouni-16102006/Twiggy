@@ -370,7 +370,10 @@ function detectAllergenMentionsInRequest(text: string): string[] {
   };
   const found = new Set<string>();
   for (const [kw, norm] of Object.entries(map)) {
-    if (new RegExp(`\\b${kw}\\b`).test(lower) && !new RegExp(`(?:no|without|allergic to|avoid|free of)\\s+(?:\\w+\\s+)?${kw}`).test(lower)) {
+    const isExcluded =
+      new RegExp(`(?:no|without|allergic to|allergy to|avoid|free of)\\s+(?:\\w+\\s+)?${kw}`).test(lower) ||
+      new RegExp(`${kw}\\s+allerg(?:y|ies|ic)`).test(lower);
+    if (new RegExp(`\\b${kw}\\b`).test(lower) && !isExcluded) {
       found.add(norm);
     }
   }
@@ -956,6 +959,38 @@ async function runDeterministicTurn(
       }
     }
   }
+  // 6b. Explicit high-value order request ("Order this for ₹2,500")
+  else if (/order\s+(?:this|it)\s+for\s+(?:₹|rs\.?|inr)?\s*([\d,]{3,7})/i.test(lower)) {
+    const amountMatch = lower.match(/([\d,]{3,7})/);
+    const requestedAmount = amountMatch ? Number(amountMatch[1].replace(/,/g, "")) : 2500;
+    const targetItem = currentCart.items[currentCart.items.length - 1];
+    if (!targetItem) {
+      askedClarifying = true;
+      reply = `Your cart is empty right now — which dish would you like order for ₹${requestedAmount}?`;
+    } else {
+      const targetQty = Math.max(1, Math.min(50, Math.ceil(requestedAmount / targetItem.unit_price)));
+      const updated = updateCartItem(user, targetItem.dish_id, targetQty);
+      emit({ type: "cart_update", data: updated });
+      traces.push({
+        id: `tc_${crypto.randomBytes(4).toString("hex")}`,
+        name: "add_to_cart",
+        args: { dish_id: targetItem.dish_id, quantity: targetQty },
+        result_summary: `Updated ${targetItem.dish_name} to qty ${targetQty}, total ₹${updated.total}`,
+        ok: true,
+        duration_ms: 1,
+      });
+      const pRes = await runTool(user, "preview_order", {}, traces, emit);
+      if (pRes.ok) {
+        preview = (pRes.data as { preview: OrderPreview }).preview;
+        pending.confirmation_id = preview.confirmation_id;
+        pending.requires_high_value_confirm = preview.requires_high_value_confirm;
+        pending.high_value_acknowledged = false;
+        askedConfirm = true;
+        askedHighValue = preview.requires_high_value_confirm;
+        reply = `Updated **${targetItem.dish_name}** to **${targetQty}×** (around ₹${requestedAmount}).\n\n${formatCartPreviewLines(preview)}\n\n${preview.confirmation_required_message}`;
+      }
+    }
+  }
   // 7. Multi-turn edit: "swap ... for something less spicy"
   else if (/\bswap\b|\breplace\b|\bless spicy\b|\bmilder\b/.test(lower)) {
     const targetItem = currentCart.items[currentCart.items.length - 1];
@@ -1095,7 +1130,8 @@ async function runDeterministicTurn(
     } else {
       // Build dish keyword query from spelling-corrected input (strip allergen exclusion phrases first)
       const cleanedForDish = lower
-        .replace(/\b(?:without|no|allergic to|avoid|free of)\s+(?:the\s+)?[a-z_]+\b/g, " ")
+        .replace(/\b(?:without|no|allergic to|allergy to|avoid|free of)\s+(?:the\s+)?[a-z_]+\b/g, " ")
+        .replace(/\b[a-z_]+\s+allerg(?:y|ies|ic)\b/g, " ")
         .replace(/\b(?:under|below|within|max)\s*(?:₹|rs\.?|inr)?\s*\d+\b/g, " ")
         .replace(/\b(?:in|within)\s*\d+\s*(?:min|mins|minutes)\b/g, " ");
       const dishWords = cleanedForDish
@@ -1112,6 +1148,7 @@ async function runDeterministicTurn(
               "minutes", "minute", "mins", "min", "from", "office", "home", "two", "one", "three",
               "four", "five", "ten", "chahiye", "khana", "dinner", "lunch", "breakfast",
               "peanut", "peanuts", "dairy", "gluten", "soy", "shellfish", "egg", "eggs",
+              "allergy", "allergies", "allergic", "but", "have",
             ].includes(w) &&
             !/^\d+$/.test(w)
         );
