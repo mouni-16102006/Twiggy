@@ -165,10 +165,27 @@ Run the automated integration tests and 40-intent evaluation script:
 
 ```bash
 npm test      # 24/24 tests passing across 4 suites
-npm run eval  # 40/40 intents (100.0% task success, 0 violations, 1.98 avg tool calls, 24ms avg latency)
+npm run eval  # 40/40 intents (100.0% task success, 0 violations, 1.98 avg tool calls, 23ms avg latency)
 ```
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for system design and [PRODUCTION_READINESS.md](./PRODUCTION_READINESS.md) for the full audit report.
+### Feature Status
+
+| Requirement | Status | Implementation |
+| :--- | :--- | :--- |
+| M1 Auth & Profile | Complete | Strong-password signup, `scrypt` hashing, HMAC-SHA256 Bearer tokens, `POST /api/eval/token` |
+| M2 Commerce API | Complete | 120 restaurants, 3,000 dishes, filters, Haversine ETA, closed-restaurant blocking, order simulator |
+| M3 MCP Server (`/mcp`) | Complete | Streamable HTTP, per-user Bearer auth, all 8 Zod-typed tools, `confirmation_id` enforcement |
+| M4 Genie Agent | Complete | Multi-turn edits, clarifying questions, spelling correction, semantic substitution, preview gate |
+| M5 Code Guardrails | Complete | Diet (`veg`/`jain`/`eggetarian`/`nonveg`), 7 allergens, >₹2,000 double confirm, injection sanitizer |
+| M6 Evals | Complete | `evals/run_evals.ts` (40/40 intents, 0 violations, 23ms avg latency) |
+| G1–G3 & Bonus | Complete | SSE streaming tool traces, `"my usual"` memory, live SSE order tracking, voice input, Hinglish |
+
+## 🤖 AI Usage Log
+
+- Used an AI coding assistant during development to scaffold TypeScript boilerplate, generate the food hero illustrations, design the 24-case integration/regression test suites, and iterate on eval failure #5 (`"order 10 paneer biryanis for the office"`) and multi-turn edge cases (`"peanut allergy"` exclusion parsing and `₹2,500` comma handling).
+- All safety guardrails (`guardrails.ts`), `confirmation_id` transactions (`commerce.ts`), MCP schemas (`server/mcp/server.ts`), and 24/24 + 40/40 automated verifications were directly executed and verified against the running codebase.
+
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the system diagram, data model, and trade-offs, and [PRODUCTION_READINESS.md](./PRODUCTION_READINESS.md) for the full audit report.
 
 ## 🔐 Responsible ordering
 
